@@ -44,17 +44,15 @@ df.to_csv("data/youtube_comments_clean.csv", index=False)
 df["clean"] = df["text"].astype(str).apply(preprocess)
 df.to_csv("data/youtube_comments_clean.csv", index=False)
 
-# ========== AUTO-LABELING STARTS HERE ==========
 from transformers import pipeline
 import tqdm
 
-# Load pre-trained classification models
+
 print("Loading auto-labeling pipelines...")
 toxic_pipe = pipeline("text-classification", model="unitary/toxic-bert", truncation=True)
 sentiment_pipe = pipeline("sentiment-analysis", model="cardiffnlp/twitter-roberta-base-sentiment", truncation=True)
 spam_pipe = pipeline("text-classification", model="mrm8488/bert-tiny-finetuned-sms-spam-detection", truncation=True)
 
-# Add placeholder columns
 df["toxic_score"] = 0.0
 df["sentiment"] = ""
 df["spam_score"] = 0.0
@@ -82,10 +80,8 @@ df["spam"] = (df["spam_score"] > 0.6).astype(int)
 df["toxic"] = (df["toxic_score"] > 0.5).astype(int)
 df["positive"] = (df["sentiment"].str.lower() == "positive").astype(int)
 
-# Save this labeled dataset
 df.to_csv("data/youtube_comments_autolabeled.csv", index=False)
 print(" Auto-labeled dataset saved to data/youtube_comments_autolabeled.csv")
-# ========== AUTO-LABELING ENDS HERE ==========
 
 
 X_dummy = np.arange(len(df)).reshape(-1,1)
@@ -113,7 +109,6 @@ val_dataset = Dataset.from_pandas(val_df)
 train_dataset = train_dataset.map(tokenize, batched=True)
 val_dataset = val_dataset.map(tokenize, batched=True)
 
-# Convert labels to list of floats for multi-label classification
 def add_labels(batch):
     batch["labels"] = [
         [float(batch[label][i]) for label in LABELS] for i in range(len(batch["clean"]))
@@ -124,7 +119,6 @@ def add_labels(batch):
 train_dataset = train_dataset.map(add_labels, batched=True)
 val_dataset = val_dataset.map(add_labels, batched=True)
 
-# Set format for PyTorch tensors
 train_dataset.set_format(type="torch", columns=["input_ids", "attention_mask", "labels"])
 val_dataset.set_format(type="torch", columns=["input_ids", "attention_mask", "labels"])
 

@@ -1,28 +1,27 @@
 import { useState } from "react";
 import axios from "axios";
 import { motion } from "framer-motion";
-// Make sure this import path is correct for your project structure
 import Result from "./result"; 
 
 // This function extracts the ID from any YouTube URL
 function extractVideoId(url) {
     if (!url) return null;
     const patterns = [
-        /(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/, // Matches ?v=VIDEO_ID and youtu.be/VIDEO_ID
-        /shorts\/([A-Za-z0-9_-]{11})/             // Matches shorts/VIDEO_ID
+        /(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/,
+        /shorts\/([A-Za-z0-9_-]{11})/         
     ];
 
     for (const pattern of patterns) {
         const match = url.match(pattern);
         if (match) {
-            return match[1]; // Return the first captured group (the ID)
+            return match[1]; 
         }
     }
     // Fallback if the user just pasted an ID
     if (url.trim().length === 11) {
         return url.trim();
     }
-    return null; // No match found
+    return null;
 }
 
 
@@ -34,7 +33,7 @@ const containerVariants = {
         y: 0,
         transition: {
             duration: 0.6,
-            staggerChildren: 0.2 // This makes children animate in one by one
+            staggerChildren: 0.2 
         }
     }
 };
@@ -52,18 +51,18 @@ export default function Dashboard() {
     const handleAnalyze = async () => {
         if (!url) return alert("Please paste a YouTube video link");
 
-        // 1. Extract the ID from the URL before sending
+        
         const videoId = extractVideoId(url);
 
         if (!videoId) {
-            // 2. Handle invalid URLs
+            
             return alert("Invalid YouTube URL. Could not find a Video ID.");
         }
 
         setLoading(true);
-        setData(null); // Clear previous results
+        setData(null); 
         try {
-            // 3. Send 'videoId' in the request body, as your backend expects
+            
             const res = await axios.post("http://localhost:5000/analyze", { videoId });
             setData(res.data);
         } catch (err) {
@@ -82,7 +81,6 @@ export default function Dashboard() {
             initial="hidden"
             animate="visible"
         >
-            {/* Child items use 'itemVariants' */}
             <motion.h1 className="dashboard-title" variants={itemVariants}>
                 YouTube <span>Comment Analyzer</span>
             </motion.h1>

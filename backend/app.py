@@ -1,5 +1,5 @@
 import os
-import json # Added to load metrics
+import json
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import numpy as np
@@ -15,7 +15,7 @@ CORS(app)
 
 # --- Configuration ---
 MODEL_PATH = "models/youtube_multilabel_transformer"
-METRICS_FILE_PATH = os.path.join(MODEL_PATH, "evaluation_metrics.json") # Path to metrics file
+METRICS_FILE_PATH = os.path.join(MODEL_PATH, "evaluation_metrics.json") 
 LABELS = ["spam", "toxic", "positive"]
 
 # --- Load Model ---
@@ -31,7 +31,7 @@ except Exception as e:
     tokenizer, model, device = None, None, "cpu"
 
 # --- Load Evaluation Metrics ---
-evaluation_metrics = {} # Default empty dict
+evaluation_metrics = {}
 try:
     with open(METRICS_FILE_PATH, 'r') as f:
         evaluation_metrics = json.load(f)
@@ -51,12 +51,9 @@ except Exception as e:
     evaluation_metrics = {}
 
 
-# --- ADJUST YOUR THRESHOLDS HERE ---
 TOXIC_THRESHOLD = 0.08
 SPAM_THRESHOLD = 0.08
 POSITIVE_THRESHOLD = 0.09
-# --- END OF THRESHOLDS ---
-
 
 @app.route("/analyze", methods=["POST"])
 def analyze():
@@ -76,15 +73,13 @@ def analyze():
          print(f"Error fetching comments for {video_id}: {e}")
          return jsonify({"error": f"Failed to fetch comments: {e}"}), 500
 
-    # Handle empty dataframe *after* trying to fetch comments
     if df.empty:
         print(f"No comments found for video ID: {video_id}")
         return jsonify({
             "summary": { "total_comments": 0, "spam_percent": 0.0, "toxic_percent": 0.0, "positive_percent": 0.0, "avg_sentiment": 0.0 },
             "comments": [],
             "metrics": evaluation_metrics or {},
-            # "confidence_scores": {"spam": 0.0, "toxic": 0.0, "positive": 0.0}, # Keep this commented out if not used
-            "most_liked_comment": None # Send None if no comments
+            "most_liked_comment": None
         }), 200
 
     df["clean"] = df["text"].apply(preprocess)
@@ -123,13 +118,6 @@ def analyze():
         "avg_sentiment": round(df["avg_sentiment_score"].mean(), 3)
     }
 
-    # Calculate confidence scores (if needed later)
-    # confidence_scores = {}
-    # for label in LABELS:
-    #     flagged_comments = df[df[label] == 1]
-    #     confidence_scores[label] = flagged_comments[f"{label}_score"].mean() * 100 if not flagged_comments.empty else 0.0
-
-    # Find most liked comment
     most_liked_comment_row = df.loc[df['likes'].idxmax()] if not df.empty and df['likes'].max() > 0 else None
     most_liked_comment = most_liked_comment_row.to_dict() if most_liked_comment_row is not None else None
 
@@ -139,13 +127,11 @@ def analyze():
         'spam', 'toxic', 'positive', 'avg_sentiment_score'
     ]].to_dict(orient="records")
 
-    # --- FIX: ADD most_liked_comment to the response ---
     return jsonify({
         "summary": summary,
         "comments": comments_to_send,
         "metrics": evaluation_metrics or {},
-        # "confidence_scores": confidence_scores, # Keep commented out
-        "most_liked_comment": most_liked_comment # <-- ADDED THIS KEY
+        "most_liked_comment": most_liked_comment
     })
 
 @app.route("/")
@@ -153,6 +139,5 @@ def home():
     return "YouTube Comment Analyzer Backend Running"
 
 if __name__ == "__main__":
-    # Ignore evaluate.py to prevent crashes on save
     app.run(debug=True, use_reloader=True, exclude_patterns=['evaluate.py'])
 

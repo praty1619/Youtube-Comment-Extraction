@@ -2,13 +2,11 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import VisualizationDashboard from './VisualizationDashboard';
 
-// --- Animation Variants (Keep as is) ---
 const containerVariants = { hidden: { opacity: 0, scale: 0.95 }, visible: { opacity: 1, scale: 1, transition: { duration: 0.5, staggerChildren: 0.1 } } };
 const itemVariants = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } };
 const modalBackdropVariants = { hidden: { opacity: 0 }, visible: { opacity: 1 } };
 const modalContentVariants = { hidden: { opacity: 0, y: -50 }, visible: { opacity: 1, y: 0 } };
 
-// --- Helper Functions (Keep as is) ---
 const formatLabel = (comment) => {
     if (comment.toxic) return "Toxic";
     if (comment.spam) return "Spam";
@@ -22,7 +20,6 @@ const getLabelClass = (comment) => {
     return "";
 };
 
-// --- Label Configuration (Can be kept here or moved to a shared file) ---
 const LABELS_CONFIG = [
     { key: "toxic", label: "Toxic", color: "#FF0000" },
     { key: "spam", label: "Spam", color: "#FF9900" },
@@ -33,19 +30,16 @@ const LABELS_CONFIG = [
 export default function Result({ data }) {
     const [isCommentsModalOpen, setIsCommentsModalOpen] = useState(false);
     const [isMetricsModalOpen, setIsMetricsModalOpen] = useState(false);
-    // --- Renamed state for clarity ---
     const [isVizModalOpen, setIsVizModalOpen] = useState(false);
 
-    // --- Data Safety Checks (Keep as is) ---
-    if (!data || !data.summary || !data.comments || !data.metrics) { // Removed most_liked_comment check as it's optional
+    if (!data || !data.summary || !data.comments || !data.metrics) { 
         console.error("Data structure is incorrect or missing essential keys", data);
         if (!data) return <div className="error-message">Waiting for analysis results...</div>;
         return <div className="error-message">Error: Essential analysis results missing from server (summary, comments, or metrics).</div>;
     }
 
-    // --- Destructure Data (Keep as is) ---
     const { avg_sentiment } = data.summary;
-    const { comments, most_liked_comment = null } = data; // Default most_liked_comment to null
+    const { comments, most_liked_comment = null } = data;
     const { metrics } = data;
 
     return (
@@ -57,7 +51,6 @@ export default function Result({ data }) {
         >
             <h2 className="results-title">Analysis Results</h2>
 
-            {/* --- Main Stat Cards --- */}
             <motion.div className="stats" variants={itemVariants}>
                 {LABELS_CONFIG.map((stat) => (
                     <motion.div key={stat.key} className="stat-card" whileHover={{ scale: 1.05 }} style={{ borderBottom: `4px solid ${stat.color}` }}>
@@ -71,7 +64,6 @@ export default function Result({ data }) {
                 </motion.div>
             </motion.div>
 
-            {/* --- Most Liked Comment --- */}
             {most_liked_comment && (
                 <motion.div className="top-comment-section" variants={itemVariants}>
                     <h3>⭐ Top Comment ({most_liked_comment.likes ?? 0} Likes)</h3>
@@ -81,7 +73,6 @@ export default function Result({ data }) {
             )}
 
 
-            {/* --- Modal Buttons --- */}
             <motion.div className="modal-button-group" variants={itemVariants}>
                 <motion.button className="modal-button" onClick={() => setIsCommentsModalOpen(true)} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
                     View Sample Comments
@@ -91,15 +82,14 @@ export default function Result({ data }) {
                 </motion.button>
                 <motion.button
                     className="modal-button modal-button-chart"
-                    onClick={() => setIsVizModalOpen(true)} // Open Viz modal
+                    onClick={() => setIsVizModalOpen(true)} 
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.98 }}
                 >
-                    View Visualizations {/* Changed Text */}
+                    View Visualizations 
                 </motion.button>
             </motion.div>
 
-            {/* --- Modals --- */}
             <AnimatePresence>
                 {isCommentsModalOpen && (
                     <Modal onClose={() => setIsCommentsModalOpen(false)}>
@@ -126,7 +116,6 @@ export default function Result({ data }) {
                 )}
 
 
-                {/* Metrics Modal (Keep as is) */}
                 {isMetricsModalOpen && (
                     <Modal onClose={() => setIsMetricsModalOpen(false)}>
                         <h2 className="modal-title">Model Performance</h2>
@@ -148,15 +137,12 @@ export default function Result({ data }) {
                     </Modal>
                 )}
 
-
-                {/* --- !! UPDATED: Visualization Modal !! --- */}
                 {isVizModalOpen && (
                     <Modal onClose={() => setIsVizModalOpen(false)}>
                         <h2 className="modal-title">Visualizations</h2>
-                        {/* Render the new component, passing the required data */}
                         <VisualizationDashboard
                             summaryData={data.summary}
-                            commentsData={data.comments} // Pass comments if needed for future charts
+                            commentsData={data.comments}
                         />
                     </Modal>
                 )}
@@ -165,7 +151,6 @@ export default function Result({ data }) {
     );
 }
 
-// --- Reusable Modal Component (Keep as is) ---
 function Modal({ children, onClose }) {
     return (
         <motion.div className="modal-backdrop" variants={modalBackdropVariants} initial="hidden" animate="visible" exit="hidden" onClick={onClose}>

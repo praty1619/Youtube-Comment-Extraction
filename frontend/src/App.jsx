@@ -1,4 +1,3 @@
-// src/App.jsx
 import { motion } from "framer-motion";
 import Dashboard from "./components/Dashboard";
 import "./index.css";
@@ -6,7 +5,6 @@ import "./index.css";
 export default function App() {
   return (
     <div className="app-container">
-      {/* Layered animated waves */}
       <motion.div
         className="gradient-bg red-layer"
         animate={{
