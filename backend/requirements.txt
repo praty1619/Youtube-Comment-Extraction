@@ -1,0 +1,25 @@
+flask
+flask-cors
+google-api-python-client
+spacy
+textblob
+nltk
+beautifulsoup4
+scikit-learn
+torch
+transformers
+sentence-transformers
+numpy
+pandas
+joblib
+gunicorn
+python-dotenv
+tqdm
+
+
+online platform like youtube generate massive volmes of user comments white comments can provide valuable feedback, they also include spam, bot generated text and harmful toxic content. Identifying the quantity of these comments is crucial for improving user experience,we Aim to develop a system that automatically classifies Youtube comments as "Real/Genuine" or "Spam/bot/toxic" using Machine Learning and Programming for Data Science . React based user Interface will allow users to paste a Youtube Video link and view an analusis of the Associated Comments. Objectives :- 1. Collect Comments from Youtube Videos Using Youtube Data Api v3 2. Preprocess and clean the text data 3. Extract Features 4. Train a ML Model to Classify Comments. 5. Provide Additional Insights such a Polarity. 6. Build a React Front End where users can input a Youtube Video Link and View a Summary Dashboards 7. Deploy a Backend Service (FlaskAPI) to connect ML and Frontend  TechStack Data Collection :- Youtube Data Api V3, Backend & ML :- Python, Node ScikitLearn, Tensorflow, Pytorch. Frontend :- React JS
+
+VIDEOS = [
+    "https://youtu.be/5VavRiIayHA?si=xXEpFCYMP9XJnVcM", 
+    "https://youtube.com/shorts/9hHuKiociLY?si=fhxK61BYWdv37gdY" 
+]

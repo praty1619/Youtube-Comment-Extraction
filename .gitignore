@@ -1,0 +1,40 @@
+# Ignore Python cache files
+backend/__pycache__/
+*.pyc
+
+# Ignore Virtual environments (if you use them)
+venv/
+.venv/
+
+# Ignore Operating system files
+.DS_Store
+Thumbs.db
+
+# Ignore sensitive files like API keys
+backend/.env
+*.env
+
+# Ignore large data files (keep locally)
+backend/data/*.csv
+
+# Ignore downloaded datasets/models if they are very large
+# and not essential for running the *code* itself.
+# We WILL ignore checkpoints and intermediate files.
+backend/models/checkpoint-*/
+backend/models/*.joblib
+backend/models/*.pt
+backend/models/*.pth
+
+# Decide on the FINAL model:
+# Option A: If your final model (.safetensors) is small enough (under 100MB maybe),
+# you might keep it. If it's large, ignore it too.
+# Let's IGNORE it for now to guarantee the push works.
+backend/models/youtube_multilabel_transformer/*.safetensors
+backend/models/youtube_multilabel_transformer/*.bin
+
+# Ignore dependency folders
+frontend/node_modules/
+
+# Ignore build artifacts
+frontend/dist/
+
